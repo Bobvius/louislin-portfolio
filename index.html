@@ -1,304 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Louis — Electrical Engineer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --paper:#F5F4F0;
-    --paper-dim:#EDECE6;
-    --ink:#16181B;
-    --ink-soft:#585C61;
-    --ink-faint:#8B8E92;
-    --line:#D9D7D0;
-    --trace:#2E8B82;
-    --trace-bright:#3CBFAD;
-    --amber:#D9A441;
-    --amber-dim:#F1E2BC;
-    --radius:2px;
-    --mono: 'IBM Plex Mono', ui-monospace, monospace;
-    --sans: 'IBM Plex Sans', system-ui, sans-serif;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--sans);
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-  }
-  a{color:inherit;text-decoration:none;}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 32px;}
-  ::selection{background:var(--trace);color:var(--paper);}
-
-  /* focus visibility */
-  a:focus-visible, button:focus-visible{outline:2px solid var(--trace);outline-offset:3px;}
-
-  /* ---------- NAV ---------- */
-  header{
-    position:sticky;top:0;z-index:50;
-    background:rgba(245,244,240,0.88);
-    backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);
-  }
-  nav.wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
-  .brand{
-    font-family:var(--mono);font-weight:500;font-size:14px;letter-spacing:0.02em;
-    display:flex;align-items:center;gap:10px;
-  }
-  .led{
-    width:7px;height:7px;border-radius:50%;background:var(--trace);
-    box-shadow:0 0 0 3px rgba(46,139,130,0.15);
-    animation:pulse 2.6s ease-in-out infinite;
-  }
-  @keyframes pulse{
-    0%,100%{opacity:1;}
-    50%{opacity:0.35;}
-  }
-  .navlinks{display:flex;gap:28px;font-family:var(--mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;}
-  .navlinks a{color:var(--ink-soft);position:relative;padding-bottom:4px;transition:color .2s;}
-  .navlinks a:hover{color:var(--ink);}
-  .navlinks a::after{
-    content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--trace);
-    transition:width .25s ease;
-  }
-  .navlinks a:hover::after{width:100%;}
-  @media (max-width:640px){.navlinks{gap:16px;} .navlinks span.sep{display:none;}}
-
-  /* ---------- HERO ---------- */
-  .hero{padding:88px 0 64px;position:relative;overflow:hidden;}
-  .eyebrow{
-    font-family:var(--mono);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;
-    color:var(--trace);margin-bottom:18px;display:flex;align-items:center;gap:10px;
-  }
-  .eyebrow::before{content:"";width:22px;height:1px;background:var(--trace);}
-  h1.name{
-    font-family:var(--sans);font-weight:700;
-    font-size:clamp(40px,7vw,76px);
-    line-height:1.02;letter-spacing:-0.02em;
-    max-width:900px;
-  }
-  h1.name .accent{color:var(--trace);font-style:normal;}
-  .role{
-    margin-top:20px;font-size:18px;color:var(--ink-soft);max-width:560px;
-  }
-  .blurb{
-    margin-top:14px;font-family:var(--mono);font-size:13.5px;color:var(--ink-faint);max-width:560px;
-  }
-  .waveform{width:100%;height:110px;margin-top:44px;display:block;}
-  .waveform path{
-    fill:none;stroke:var(--trace);stroke-width:1.6;
-    stroke-dasharray:2200;stroke-dashoffset:2200;
-    animation:draw 2.4s cubic-bezier(.4,0,.2,1) forwards .3s;
-  }
-  @keyframes draw{to{stroke-dashoffset:0;}}
-  @media (prefers-reduced-motion:reduce){
-    .waveform path{animation:none;stroke-dashoffset:0;}
-    .led{animation:none;}
-  }
-
-  /* ---------- SECTION HEADS ---------- */
-  section{padding:72px 0;border-top:1px solid var(--line);}
-  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:40px;gap:20px;flex-wrap:wrap;}
-  .sec-label{font-family:var(--mono);font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);}
-  h2{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-0.01em;}
-
-  /* ---------- PROJECTS ---------- */
-  .projects{display:flex;flex-direction:column;gap:28px;}
-  .card{
-    border:1px solid var(--line);
-    background:var(--paper-dim);
-    border-radius:var(--radius);
-    display:grid;grid-template-columns:280px 1fr;
-    overflow:hidden;
-    opacity:0;transform:translateY(14px);
-    transition:opacity .6s ease, transform .6s ease, border-color .2s ease, box-shadow .2s ease;
-    cursor:pointer;
-  }
-  .card.in{opacity:1;transform:translateY(0);}
-  .card:hover{border-color:var(--trace);box-shadow:0 4px 18px rgba(22,24,27,0.06);}
-  .card:hover h3{color:var(--trace);}
-  .card h3{transition:color .2s ease;}
-  @media (max-width:760px){.card{grid-template-columns:1fr;}}
-  
-  .card-art{
-    background:var(--ink);
-    overflow:hidden;
-    min-height:180px;
-    display:flex;
-  }
-  .card-art img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    display:block;
-    transition:transform 0.3s ease;
-  }
-  .card:hover .card-art img{
-    transform:scale(1.03);
-  }
-
-  .card-body{padding:28px 32px;}
-  .card-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
-  .card-id{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;color:var(--ink-faint);text-transform:uppercase;}
-  .status{
-    font-family:var(--mono);font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;
-    background:#D2E9E1;color:#1B5E55;
-    padding:3px 8px;border-radius:2px;border:1px solid #A3D4C5;
-  }
-  .card h3{font-size:21px;font-weight:700;margin-bottom:10px;}
-  .card p.desc{font-size:14.5px;color:var(--ink-soft);max-width:60ch;margin-bottom:18px;}
-
-  /* ---------- STACK ---------- */
-  .stack-grid{display:flex;flex-wrap:wrap;gap:10px;}
-  .tag{
-    font-family:var(--mono);font-size:12.5px;letter-spacing:0.02em;
-    border:1px solid var(--line);padding:8px 14px;border-radius:2px;
-    color:var(--ink-soft);background:var(--paper-dim);
-    transition:border-color .2s, color .2s;
-  }
-  .tag:hover{border-color:var(--trace);color:var(--ink);}
-
-  /* ---------- CONTACT / FOOTER ---------- */
-  footer{padding:56px 0 40px;}
-  .contact-grid{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:24px;}
-  .contact-cta h2{margin-bottom:10px;}
-  .contact-cta p{color:var(--ink-soft);max-width:440px;font-size:15px;}
-  .contact-links{display:flex;flex-direction:column;gap:10px;align-items:flex-end;}
-  @media (max-width:600px){.contact-links{align-items:flex-start;}}
-  .contact-links a{
-    font-family:var(--mono);font-size:13px;
-    border-bottom:1px solid var(--line);padding-bottom:2px;
-    transition:border-color .2s, color .2s;
-  }
-  .contact-links a:hover{border-color:var(--trace);color:var(--trace);}
-  .foot-note{
-    margin-top:48px;padding-top:20px;border-top:1px solid var(--line);
-    font-family:var(--mono);font-size:11px;color:var(--ink-faint);
-    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
-  }
-
-  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease;}
-  .reveal.in{opacity:1;transform:translateY(0);}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Louis Lin</title>
+<meta name="description" content="Electrical engineering student at the University of Illinois Urbana-Champaign. Circuit boards, firmware, and a robot arm that copies my hand.">
+<meta property="og:title" content="Louis Lin">
+<meta property="og:description" content="Electrical engineering student at the University of Illinois Urbana-Champaign. Circuit boards, firmware, and a robot arm that copies my hand.">
+<meta property="og:image" content="https://louislin.dev/media/arm-demo.jpg">
+<link rel="canonical" href="https://louislin.dev/">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
-  <nav class="wrap">
-    <div class="brand"><span class="led"></span>LOUIS.EE</div>
-    <div class="navlinks">
-      <a href="#projects">Projects</a>
-      <a href="#stack">Stack</a>
-      <a href="#contact">Contact</a>
-    </div>
+<header class="top">
+  <a class="me" href="./">Louis Lin</a>
+  <nav>
+    <a href="mailto:contactlouislin@gmail.com">Email</a>
+    <a href="https://github.com/bobvius">GitHub</a>
+    <a href="https://www.linkedin.com/in/louis-lin-a0a220246/">LinkedIn</a>
   </nav>
 </header>
 
-<section class="hero wrap" style="border-top:none;">
-  <div class="eyebrow">EE · UIUC Grainger College of Engineering</div>
-  <h1 class="name">I build systems that <span class="accent">sense, control, and respond</span>.</h1>
-  <p class="role">Electrical engineering student focused on embedded systems and hardware design. Right now I'm building wireless telemetry and vision-driven control systems.</p>
-  <p class="blurb">Appreciate you clicking in. Recruiter, fellow engineer, friend, or just passing through, hope something here is worth your time.</p>
-
-  <svg class="waveform" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0,55 L40,55 L55,20 L70,90 L85,10 L100,100 L115,55 L160,55 L175,40 L190,68 L205,55 L260,55 L280,25 L295,85 L310,15 L325,95 L340,55 L400,55 L420,45 L435,62 L450,55 L520,55 L540,18 L555,92 L570,8 L585,98 L600,55 L660,55 L678,42 L693,66 L708,55 L780,55 L800,22 L815,88 L830,12 L845,96 L860,55 L920,55 L935,48 L950,60 L965,55 L1000,55"/>
-  </svg>
-</section>
-
-<section id="projects" style="border-top:none;">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Projects</h2>
-      <span class="sec-label">01 — Selected Work</span>
+<main>
+  <section class="hero">
+    <div>
+      <h1>I design circuit boards and write the firmware that runs on them.</h1>
+      <p>I'm Louis, an electrical engineering student at the University of Illinois Urbana-Champaign.</p>
+      <p>Appreciate you clicking in. Recruiter, fellow engineer, friend, or just passing through, hope something here is worth your time.</p>
     </div>
-    <div class="projects">
+    <figure>
+      <video src="media/arm-demo.mp4" poster="media/arm-demo.jpg" width="1100" height="898" autoplay muted loop playsinline controls aria-label="The robot arm opening and closing its fingers to match a hand shown on a laptop screen"></video>
+      <figcaption>That's my hand on the laptop. The arm is copying it.</figcaption>
+    </figure>
+  </section>
 
-      <!-- PROJECT 01 -->
-      <a class="card reveal" href="telemetry.html">
-        <div class="card-art">
-          <img src="assets/images/telemetry-hero-system.JPEG" alt="Wireless Telemetry System Hardware Banner">
-        </div>
-        <div class="card-body">
-          <div class="card-top">
-            <span class="card-id">Project 01 — Telemetry</span>
-            <span class="status">Completed</span>
-          </div>
-          <h3>STM32 Wireless Telemetry Node</h3>
-          <p class="desc">STM32-based wireless telemetry node designed to sample environmental sensors over I2C/SPI and transmit packetized data across a 915MHz LoRa link to a central gateway hub. Developed using the STM32 HAL in STM32CubeIDE, with bus communication and packet timing verified directly on the wire using a logic analyzer.</p>
-        </div>
-      </a>
-
-      <!-- PROJECT 02 -->
-      <a class="card reveal" href="robotic-hand.html">
-        <div class="card-art">
-          <img src="assets/images/bionic-arm-banner.JPEG" alt="Computer Vision-Controlled Robotic Hand Hardware Banner">
-        </div>
-        <div class="card-body">
-          <div class="card-top">
-            <span class="card-id">Project 02 — Manipulation</span>
-            <span class="status">Completed</span>
-          </div>
-          <h3>Computer Vision-Controlled Robotic Hand</h3>
-          <p class="desc">An InMoov-based robotic hand I'm driving with hand-tracking: a webcam feeds MediaPipe, which maps finger pose to an ESP32 over a PCA9685 PWM driver into five MG996R servos.</p>
-        </div>
-      </a>
-
-    </div>
-  </div>
-</section>
-
-<section id="stack">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Stack</h2>
-      <span class="sec-label">02 — Tools & Skills</span>
-    </div>
-    <div class="stack-grid">
-      <span class="tag">STM32 HAL / STM32CubeIDE</span>
-      <span class="tag">LoRa RF (915MHz)</span>
-      <span class="tag">I2C / SPI</span>
-      <span class="tag">ESP32</span>
-      <span class="tag">MediaPipe / Computer Vision</span>
-      <span class="tag">PCA9685 PWM Control</span>
-      <span class="tag">Logic Analyzer Debugging</span>
-      <span class="tag">Embedded Systems Design</span>
-    </div>
-  </div>
-</section>
-
-<footer id="contact">
-  <div class="wrap">
-    <div class="contact-grid">
-      <div class="contact-cta">
-        <h2>Let's talk hardware.</h2>
-        <p>I'm always down to talk embedded systems, hardware design, or why my desk has four oscilloscopes.</p>
-      </div>
-      <div class="contact-links">
-        <a href="mailto:contactlouislin@gmail.com">contactlouislin@gmail.com</a>
-        <a href="https://github.com/bobvius">github.com/bobvius</a>
-        <a href="https://www.linkedin.com/in/louis-lin-a0a220246/">linkedin.com/in/louis-lin</a>
+  <section class="mat lead">
+    <div class="wrap">
+      <div class="flat"><img src="media/board-side.webp" width="1522" height="779" alt="The arm's controller board, a dark purple circuit board with a USB-C port and six servo headers"></div>
+      <div class="flat">
+        <h2>Gesture controlled bionic arm</h2>
+        <p>A webcam tracks my hand and five servos pull the fingers to match. It started on a breadboard, then I designed this board in KiCad to run it.</p>
+        <a class="go" href="arm/">See how the arm works</a>
       </div>
     </div>
-    <div class="foot-note">
-      <span>© 2026 Louis</span>
-      <span>Urbana-Champaign, IL</span>
+  </section>
+
+  <section class="second wrap">
+    <div>
+      <h2>Wireless telemetry node</h2>
+      <p>A battery powered STM32 reads soil moisture and temperature, then sends them over LoRa radio to a second STM32 on my desk. I wrote the sensor and radio drivers in C.</p>
+      <a class="go" href="telemetry/">See how the node works</a>
     </div>
+    <figure><img src="media/telemetry-bench.jpg" width="1800" height="1350" loading="lazy" alt="Two STM32 boards wired to radio modules on either side of a laptop showing the firmware"></figure>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Get in touch</h2>
+    <a class="mail" href="mailto:contactlouislin@gmail.com">contactlouislin@gmail.com</a>
+    <ul>
+      <li><a href="https://github.com/bobvius">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/louis-lin-a0a220246/">LinkedIn</a></li>
+    </ul>
   </div>
 </footer>
-
 <script>
-  const revealEls = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, {threshold:0.15});
-  revealEls.forEach(el=>io.observe(el));
+  // Don't autoplay for people who asked for less motion
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); });
 </script>
 
 </body>

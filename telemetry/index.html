@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireless telemetry node, Louis Lin</title>
+<meta name="description" content="Two STM32 boards sending soil moisture and temperature over LoRa, with sensor and radio drivers written in C.">
+<meta property="og:title" content="Wireless telemetry node, Louis Lin">
+<meta property="og:description" content="Two STM32 boards sending soil moisture and temperature over LoRa, with sensor and radio drivers written in C.">
+<meta property="og:image" content="https://louislin.dev/media/telemetry-bench.jpg">
+<link rel="canonical" href="https://louislin.dev/telemetry/">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="me" href="../">Louis Lin</a>
+  <nav>
+    <a href="mailto:contactlouislin@gmail.com">Email</a>
+    <a href="https://github.com/bobvius">GitHub</a>
+    <a href="https://www.linkedin.com/in/louis-lin-a0a220246/">LinkedIn</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Wireless telemetry node</h1>
+      <p>One STM32 reads a soil sensor and sends the data by radio. A second one picks it up and prints it on my laptop. Built June to August 2026.</p>
+    </div>
+    <img src="../media/telemetry-bench.jpg" width="1800" height="1350" style="aspect-ratio:16/10;object-fit:cover;object-position:50% 100%" alt="The hub board plugged into a laptop on the left, the battery powered sensor node on the right">
+  </div>
+
+  <section class="sec wrap duo mid">
+    <div>
+      <h2>From the soil to my screen</h2>
+      <ol class="path">
+        <li><b>Soil sensor</b>Measures moisture and temperature. The node reads it over I2C.</li>
+        <li><b>Sensor node</b>An STM32 on a 9 V battery. It packs the reading and hands it to an RFM95 radio over SPI.</li>
+        <li><b>915 MHz LoRa</b>A low data rate radio link made for small packets like these.</li>
+        <li><b>Hub</b>A second STM32 and radio. It checks each packet and prints it to the laptop over UART at 115200 baud.</li>
+      </ol>
+    </div>
+    <figure>
+      <img src="../media/telemetry-sensor.jpg" width="1300" height="1733" loading="lazy" style="aspect-ratio:1;object-fit:cover;object-position:50% 58%" alt="The sensor node: an STM32 board, 9 volt battery, radio module and green soil probe">
+      <figcaption>The sensor node. The green blade goes in the soil.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec wrap">
+    <h2>Touching the sensor changes the reading</h2>
+    <p>These are 28 moisture readings in a row from the recording below, all received over the radio. The jumps are me touching the blade.</p>
+    <div class="bars" role="img" aria-label="Bar chart of 28 raw moisture readings. Untouched readings sit between 343 and 361. Touched readings run from 586 to 1016."><i class="hit" style="--v:1016" title="1016"></i><i class="hit" style="--v:589" title="589"></i><i class="hit" style="--v:589" title="589"></i><i class="hit" style="--v:595" title="595"></i><i style="--v:355" title="355"></i><i style="--v:357" title="357"></i><i style="--v:358" title="358"></i><i style="--v:358" title="358"></i><i style="--v:358" title="358"></i><i style="--v:360" title="360"></i><i style="--v:361" title="361"></i><i class="hit" style="--v:586" title="586"></i><i class="hit" style="--v:1016" title="1016"></i><i style="--v:343" title="343"></i><i class="hit" style="--v:752" title="752"></i><i class="hit" style="--v:763" title="763"></i><i class="hit" style="--v:1016" title="1016"></i><i class="hit" style="--v:1016" title="1016"></i><i style="--v:343" title="343"></i><i style="--v:347" title="347"></i><i style="--v:348" title="348"></i><i style="--v:348" title="348"></i><i class="hit" style="--v:615" title="615"></i><i class="hit" style="--v:613" title="613"></i><i class="hit" style="--v:595" title="595"></i><i style="--v:359" title="359"></i><i style="--v:359" title="359"></i><i class="hit" style="--v:649" title="649"></i></div>
+    <div class="key"><span>Resting, 343 to 361</span><span class="hit">Touched, 586 to 1016</span></div>
+    <div class="pair" style="align-items:end">
+      <figure>
+        <video src="../media/telemetry-log.mp4" poster="../media/telemetry-log.jpg" width="1100" height="728" autoplay muted loop playsinline controls aria-label="Console window printing a new moisture and temperature reading as each packet arrives"></video>
+        <figcaption>The hub's output, live.</figcaption>
+      </figure>
+      <figure>
+        <img src="../media/telemetry-hub.jpg" width="1300" height="1733" loading="lazy" style="aspect-ratio:1100/728;object-fit:cover;object-position:50% 48%" alt="The hub: an STM32 board connected to a radio module and a USB cable">
+        <figcaption>The hub.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec wrap">
+    <h2>The firmware</h2>
+    <p>It's written in C in STM32CubeIDE. The STM32 HAL runs the I2C, SPI and UART hardware. On top of that I wrote my own drivers for the sensor and the radio, which read and write their registers directly.</p>
+    <p>The sensor sends temperature as a 32-bit fixed-point number with the bytes in the opposite order from the STM32, so the driver puts them back in order and scales the result to Celsius. On the hub, packets that fail the radio's CRC check or arrive empty get dropped before anything is printed.</p>
+  </section>
+
+  <section class="sec wrap">
+    <h2>What went wrong</h2>
+    <div class="bugs">
+      <div>
+        <h3>The sensor locked up</h3>
+        <p>Sometimes every read came back as 0xFFFF and stayed that way. Sending the sensor a software reset gets it talking again.</p>
+      </div>
+      <div>
+        <h3>I was reading too early</h3>
+        <p>The sensor needs time to finish a measurement after you ask for one. Waiting 20 ms between the request and the read fixed the bad values.</p>
+      </div>
+      <div>
+        <h3>My hand was in the data</h3>
+        <p>The sensor works by measuring capacitance, and people have plenty of it. Holding the probe while testing threw the readings off.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="wrap next">Other project: <a href="../arm/">Gesture controlled bionic arm</a></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Get in touch</h2>
+    <a class="mail" href="mailto:contactlouislin@gmail.com">contactlouislin@gmail.com</a>
+    <ul>
+      <li><a href="https://github.com/bobvius">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/louis-lin-a0a220246/">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+<script>
+  // Don't autoplay for people who asked for less motion
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesture controlled bionic arm, Louis Lin</title>
+<meta name="description" content="A robot arm that copies my hand through a webcam, running on a controller board I designed in KiCad.">
+<meta property="og:title" content="Gesture controlled bionic arm, Louis Lin">
+<meta property="og:description" content="A robot arm that copies my hand through a webcam, running on a controller board I designed in KiCad.">
+<meta property="og:image" content="https://louislin.dev/media/arm-demo.jpg">
+<link rel="canonical" href="https://louislin.dev/arm/">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="me" href="../">Louis Lin</a>
+  <nav>
+    <a href="mailto:contactlouislin@gmail.com">Email</a>
+    <a href="https://github.com/bobvius">GitHub</a>
+    <a href="https://www.linkedin.com/in/louis-lin-a0a220246/">LinkedIn</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Gesture controlled bionic arm</h1>
+      <p>Hold a hand up to the webcam and the arm copies it, finger by finger. I built it from May to August 2026.</p>
+    </div>
+    <video src="../media/arm-demo.mp4" poster="../media/arm-demo.jpg" width="1100" height="898" class="clip" autoplay muted loop playsinline controls aria-label="The arm matching a hand shown on a laptop screen: open palm, fist, two fingers"></video>
+  </div>
+
+  <section class="sec wrap duo mid">
+    <div>
+      <h2>From my hand to its hand</h2>
+      <ol class="path">
+        <li><b>Webcam and Python</b>MediaPipe finds 21 points on my hand in each frame, and a Python script works out how far each finger is bent.</li>
+        <li><b>ESP32</b>C++ firmware turns those bends into servo positions.</li>
+        <li><b>PCA9685</b>Gets the positions over I2C and holds a steady PWM signal for every servo.</li>
+        <li><b>Five MG996R servos</b>Each one winds a line that runs up the forearm and curls one finger.</li>
+      </ol>
+      <p style="margin-top:1.5rem">The printed parts are based on InMoov, an open source robot. I did the electronics and firmware.</p>
+    </div>
+    <figure>
+      <img src="../media/arm-open.jpg" width="1135" height="2023" loading="lazy" style="aspect-ratio:4/5;object-fit:cover;object-position:50% 78%" alt="The forearm with its cover off, showing five servos and the lines running up to the fingers">
+      <figcaption>Cover off. One servo per finger.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec wrap duo wide mid">
+    <figure>
+      <img src="../media/breadboard.jpg" width="1590" height="761" loading="lazy" alt="Five servos, a PCA9685 module and an ESP32 wired together on breadboards">
+    </figure>
+    <div>
+      <h2>Breadboard first</h2>
+      <p>Before drawing a board I wired up all five servos with an off-the-shelf PCA9685 module and an ESP32. That was enough to prove the tracking worked and to see how much current the servos pull when they all move at once.</p>
+    </div>
+  </section>
+
+  <section class="mat">
+    <div class="wrap sec board">
+      <figure>
+        <div class="pcb">
+          <img src="../media/board.webp" width="779" height="1522" alt="Top side of the controller board">
+          <button type="button" data-part="usb" style="left:0.8%;top:43.0%;width:25.2%;height:14.5%" aria-label="USB-C port"></button>
+          <button type="button" data-part="esd" style="left:8.5%;top:32.8%;width:11.1%;height:6.7%" aria-label="ESD protection"></button>
+          <button type="button" data-part="diodes" class="on" style="left:29.7%;top:50.2%;width:13.9%;height:3.7%" aria-label="Input diodes"></button>
+          <button type="button" data-part="diodes" class="on" style="left:44.9%;top:58.5%;width:6.4%;height:7.0%" aria-label="Input diodes"></button>
+          <button type="button" data-part="buck" style="left:3.4%;top:62.6%;width:24.4%;height:13.4%" aria-label="3.3 V regulator"></button>
+          <button type="button" data-part="esp" style="left:23.5%;top:10.6%;width:58.2%;height:30.9%" aria-label="ESP32-S3"></button>
+          <button type="button" data-part="pca" style="left:31.4%;top:66.2%;width:31.0%;height:11.8%" aria-label="PWM driver"></button>
+          <button type="button" data-part="jack" style="left:54.7%;top:47.3%;width:44.5%;height:16.5%" aria-label="Barrel jack"></button>
+          <button type="button" data-part="cap" style="left:65.0%;top:65.1%;width:25.7%;height:13.1%" aria-label="Bulk capacitor"></button>
+          <button type="button" data-part="hdr" style="left:17.5%;top:79.6%;width:64.2%;height:12.9%" aria-label="Servo headers"></button>
+          <button type="button" data-part="jp" style="left:82.9%;top:36.4%;width:7.7%;height:5.3%" aria-label="Boot jumper"></button>
+        </div>
+        <figcaption>Photographed before the ESP32, barrel jack, big capacitor and headers were soldered.</figcaption>
+      </figure>
+      <div>
+        <h2>Then a real board</h2>
+        <p>Two layers, 64 by 33 mm, designed in KiCad. Pick a part on the board or in the list to see why it's there.</p>
+        <div class="parts">
+          <details name="part" id="usb">
+            <summary>USB-C port <span>J1</span></summary>
+            <p>Powers the logic and programs the chip. Two 5.1k resistors tell the charger to supply 5 V, and the data lines go to the ESP32-S3's built-in USB, so there's no separate USB-to-serial chip.</p>
+          </details>
+          <details name="part" id="esd">
+            <summary>ESD protection <span>U4</span></summary>
+            <p>A USBLC6-2SC6 sits between the port and the ESP32 and clamps static on the USB data lines.</p>
+          </details>
+          <details name="part" id="diodes" open>
+            <summary>Input diodes <span>D1, D2</span></summary>
+            <p>USB and the barrel jack each feed the regulator through their own Schottky diode, so either one can run the logic and neither can push current back into the other. The servo rail splits off before the diode, so plugging in USB doesn't power the servos.</p>
+          </details>
+          <details name="part" id="buck">
+            <summary>3.3 V regulator <span>U2, L1</span></summary>
+            <p>An AP63203 buck converter steps the input down to 3.3 V. The servos run straight off the barrel jack, and the logic gets this rail to itself.</p>
+          </details>
+          <details name="part" id="esp">
+            <summary>ESP32-S3 <span>U1</span></summary>
+            <p>Runs the C++ firmware. The antenna sits at the end of the board, with copper kept away from it.</p>
+          </details>
+          <details name="part" id="pca">
+            <summary>PWM driver <span>U3</span></summary>
+            <p>A PCA9685 takes finger positions over I2C and generates the servo signals in hardware, so the timing doesn't depend on what the firmware is busy with.</p>
+          </details>
+          <details name="part" id="jack">
+            <summary>Barrel jack <span>J2</span></summary>
+            <p>The servo supply comes in here, separate from USB.</p>
+          </details>
+          <details name="part" id="cap">
+            <summary>Bulk capacitor <span>C8</span></summary>
+            <p>1000 uF across the servo rail. When several servos start at once, this covers the first spike of current.</p>
+          </details>
+          <details name="part" id="hdr">
+            <summary>Servo headers <span>PWM, V+, GND</span></summary>
+            <p>Six channels: five fingers and a spare. One wide trace carries the supply to all of them.</p>
+          </details>
+          <details name="part" id="jp">
+            <summary>Boot jumper <span>JP1</span></summary>
+            <p>Bridging it holds the boot pin low, which forces the ESP32 into flashing mode if the firmware ever gets corrupted.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap">
+    <h2>Schematic and layout</h2>
+    <p>Click either one for full size.</p>
+    <div class="pair">
+      <figure>
+        <a href="../media/board-schematic.png"><img class="frame" src="../media/board-schematic.png" width="1884" height="1356" loading="lazy" alt="Schematic with blocks for power input, USB, the buck converter, the servo driver and the ESP32-S3"></a>
+        <figcaption>Schematic</figcaption>
+      </figure>
+      <figure>
+        <a href="../media/board-layout.png"><img class="frame" src="../media/board-layout.png" width="2002" height="1234" loading="lazy" style="aspect-ratio:1884/1356;object-fit:contain;background:#000e1f" alt="Board layout with the wide servo supply trace on the right and the antenna keep-out on the left"></a>
+        <figcaption>Layout. The thick trace on the right is the servo supply.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec wrap">
+    <h2>What went wrong</h2>
+    <div class="bugs">
+      <div>
+        <h3>Servos stalled</h3>
+        <p>The code could ask a finger to go further than it physically bends, so the servo pushed against the stop and stalled. Every servo now has a minimum and maximum angle.</p>
+      </div>
+      <div>
+        <h3>The board wouldn't boot reliably</h3>
+        <p>The ESP32-S3 checks pin IO0 at power-up to decide whether to run or wait for new firmware. My routing around the boot jumper got in the way of that, so I cut the trace and rewired it.</p>
+      </div>
+      <div>
+        <h3>Servos are noisy</h3>
+        <p>They pull current in bursts and kick voltage back when they stop. The bulk capacitor, the input diodes and the ground plane are there to keep that away from the ESP32.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="wrap next">Other project: <a href="../telemetry/">Wireless telemetry node</a></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Get in touch</h2>
+    <a class="mail" href="mailto:contactlouislin@gmail.com">contactlouislin@gmail.com</a>
+    <ul>
+      <li><a href="https://github.com/bobvius">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/louis-lin-a0a220246/">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+<script>
+  // Don't autoplay for people who asked for less motion
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); });
+</script>
+<script>
+  // Keep the outline on the board photo in step with the open item in the list
+  const spots = document.querySelectorAll('.pcb button');
+  const parts = document.querySelectorAll('.parts details');
+  const mark = () => {
+    const open = document.querySelector('.parts details[open]');
+    spots.forEach(s => s.classList.toggle('on', !!open && s.dataset.part === open.id));
+  };
+  parts.forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) parts.forEach(o => { if (o !== d) o.open = false; });
+    mark();
+  }));
+  spots.forEach(s => s.addEventListener('click', () => {
+    const d = document.getElementById(s.dataset.part);
+    d.open = true;
+    d.scrollIntoView({ block: 'nearest' });
+  }));
+</script>
+
+</body>
+</html>
