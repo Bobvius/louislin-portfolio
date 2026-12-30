@@ -55,7 +55,7 @@
     <div class="key"><span>Resting, 343 to 361</span><span class="hit">Touched, 586 to 1016</span></div>
     <div class="pair" style="align-items:end">
       <figure>
-        <video src="../media/telemetry-log.mp4" poster="../media/telemetry-log.jpg" width="1100" height="728" autoplay muted loop playsinline controls aria-label="Console window printing a new moisture and temperature reading as each packet arrives"></video>
+        <video src="../media/telemetry-log.mp4" poster="../media/telemetry-log.jpg" width="1100" height="728" autoplay muted loop playsinline disablepictureinpicture aria-label="Console window printing a new moisture and temperature reading as each packet arrives"></video>
         <figcaption>The hub's output, live.</figcaption>
       </figure>
       <figure>
@@ -103,9 +103,9 @@
   </div>
 </footer>
 <script>
-  // Don't autoplay for people who asked for less motion
+  // Videos loop like GIFs. People who asked for less motion get a paused video with a play button instead
   if (matchMedia('(prefers-reduced-motion: reduce)').matches)
-    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); });
+    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
 </script>
 
 </body>

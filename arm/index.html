@@ -29,7 +29,7 @@
       <h1>Gesture controlled bionic arm</h1>
       <p>Hold a hand up to the webcam and the arm copies it, finger by finger. I built it from May to August 2026.</p>
     </div>
-    <video src="../media/arm-demo.mp4" poster="../media/arm-demo.jpg" width="1100" height="898" class="clip" autoplay muted loop playsinline controls aria-label="The arm matching a hand shown on a laptop screen: open palm, fist, two fingers"></video>
+    <video src="../media/arm-demo.mp4" poster="../media/arm-demo.jpg" width="1100" height="898" class="clip" autoplay muted loop playsinline disablepictureinpicture aria-label="The arm matching a hand shown on a laptop screen: open palm, fist, two fingers"></video>
   </div>
 
   <section class="sec wrap duo mid">
@@ -174,9 +174,9 @@
   </div>
 </footer>
 <script>
-  // Don't autoplay for people who asked for less motion
+  // Videos loop like GIFs. People who asked for less motion get a paused video with a play button instead
   if (matchMedia('(prefers-reduced-motion: reduce)').matches)
-    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); });
+    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
 </script>
 <script>
   // Keep the outline on the board photo in step with the open item in the list

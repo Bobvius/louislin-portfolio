@@ -5,6 +5,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
 img,video{display:block;width:100%;height:auto}
+video:not([controls]){pointer-events:none}
 h1,h2,h3,p,ol,figure,dl,dd{margin:0}
 h1,h2{font-weight:640;font-stretch:108%;letter-spacing:-.018em;line-height:1.08;text-wrap:balance}
 h1{font-size:clamp(2.1rem,4.3vw,3.5rem)}

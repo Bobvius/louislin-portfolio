@@ -31,7 +31,7 @@
       <p>Appreciate you clicking in. Recruiter, fellow engineer, friend, or just passing through, hope something here is worth your time.</p>
     </div>
     <figure>
-      <video src="media/arm-demo.mp4" poster="media/arm-demo.jpg" width="1100" height="898" autoplay muted loop playsinline controls aria-label="The robot arm opening and closing its fingers to match a hand shown on a laptop screen"></video>
+      <video src="media/arm-demo.mp4" poster="media/arm-demo.jpg" width="1100" height="898" autoplay muted loop playsinline disablepictureinpicture aria-label="The robot arm opening and closing its fingers to match a hand shown on a laptop screen"></video>
       <figcaption>That's my hand on the laptop. The arm is copying it.</figcaption>
     </figure>
   </section>
@@ -68,9 +68,9 @@
   </div>
 </footer>
 <script>
-  // Don't autoplay for people who asked for less motion
+  // Videos loop like GIFs. People who asked for less motion get a paused video with a play button instead
   if (matchMedia('(prefers-reduced-motion: reduce)').matches)
-    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); });
+    document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
 </script>
 
 </body>
